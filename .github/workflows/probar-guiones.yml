@@ -1,0 +1,40 @@
+name: Probar guiones
+
+# Prueba de la fase 3: investiga y escribe guiones verificados. No produce vídeos, no publica
+# y no guarda nada en el repositorio (usa una base de datos temporal).
+on:
+  workflow_dispatch:
+    inputs:
+      cantidad:
+        description: "Cuántos guiones generar"
+        required: true
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fha-probar-guiones
+  cancel-in-progress: false
+
+jobs:
+  guiones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CHANNEL_NAME: Football History AI
+      DATABASE_URL: sqlite:////tmp/fha-prueba/prueba.sqlite
+      DATA_DIR: /tmp/fha-prueba
+      TIMEZONE: Europe/Madrid
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: mkdir -p /tmp/fha-prueba
+      - name: Generar guiones (abre el resumen de esta ejecución para leerlos)
+        run: python -m fha.cli guiones ${{ inputs.cantidad }}
