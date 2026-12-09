@@ -28,6 +28,9 @@ jobs:
       TIMEZONE: Europe/Madrid
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+      FHA_INFORME: /tmp/fha-prueba/guiones.md
+      FHA_LIMITE_MIN: "45"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,3 +41,11 @@ jobs:
       - run: mkdir -p /tmp/fha-prueba
       - name: Generar guiones (abre el resumen de esta ejecución para leerlos)
         run: python -m fha.cli guiones ${{ inputs.cantidad }}
+      - name: Guardar los guiones como descarga
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guiones-${{ github.run_number }}
+          path: /tmp/fha-prueba/guiones.md
+          if-no-files-found: ignore
+          retention-days: 30

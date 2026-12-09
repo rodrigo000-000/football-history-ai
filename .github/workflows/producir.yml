@@ -1,0 +1,87 @@
+name: Producir vídeo
+
+on:
+  schedule:
+    - cron: "23 9 * * *"   # 10:23 en Madrid (invierno). El canal 1 ya ha terminado: comparten clave de Pixabay.
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# Grupo propio: nunca bloquea ni cancela a EXPEDIENTES OLVIDADOS (otro repositorio, grupo hca-estado)
+concurrency:
+  group: fha-estado
+  cancel-in-progress: false
+
+jobs:
+  producir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      CHANNEL_NAME: Football History AI
+      DATABASE_URL: sqlite:///estado/fha.sqlite
+      DATA_DIR: /tmp/fha
+      TIMEZONE: Europe/Madrid
+      PYTHONUNBUFFERED: "1"
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar ffmpeg y tipografías
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fontconfig
+          curl -fsSL --create-dirs -o assets/fonts/Montserrat.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+          curl -fsSL --create-dirs -o assets/fonts/Oswald.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Recuperar voz Piper, música y efectos del canal
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/fha/piper
+            /tmp/fha/library
+          key: fha-data-${{ github.run_id }}
+          restore-keys: fha-data-
+
+      - name: Comprobar configuración y recuperar historial cifrado
+        run: |
+          python -m fha.cli comprobar
+          python -m fha.cli descifrar
+
+      - name: Producir y programar en YouTube
+        run: python -m fha.cli producir
+
+      - name: Guardar el vídeo como descarga
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: |
+            /tmp/fha/media/**/final.mp4
+            /tmp/fha/media/**/thumbnail.jpg
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Guardar historial cifrado y panel
+        if: always()
+        run: |
+          python -m fha.cli cifrar
+          git config user.name "fha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add estado/fha.sqlite.enc estado/PANEL.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Estado tras ejecución ${{ github.run_number }} [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

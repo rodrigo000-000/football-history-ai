@@ -5,6 +5,10 @@
   python -m fha.cli cifrar           guarda el estado cifrado al terminar
   python -m fha.cli huella-motor     huella SHA-256 de app/ (ver MOTOR.md)
   python -m fha.cli guiones N        prueba: investiga y escribe N guiones verificados, sin producir ni publicar
+  python -m fha.cli producir         produce 1 vídeo y lo programa en YouTube (si la automatización está activa
+                                     o si la ejecución es manual)
+  python -m fha.cli conectar-youtube conecta el canal FOOTBALL HISTORY AI con un código (google.com/device)
+  python -m fha.cli panel            regenera estado/PANEL.md
 """
 from __future__ import annotations
 
@@ -26,13 +30,15 @@ def huella_motor() -> str:
 
 
 def resumen(md: str) -> None:
+    """Escribe en pantalla, en el resumen de la ejecución y en un archivo que se descarga al final.
+    Se escribe al momento, para no perder nada si la ejecución se corta."""
     import os
 
-    print(md)
-    ruta = os.environ.get("GITHUB_STEP_SUMMARY")
-    if ruta:
-        with open(ruta, "a", encoding="utf-8") as f:
-            f.write(md + "\n")
+    print(md, flush=True)
+    for ruta in (os.environ.get("GITHUB_STEP_SUMMARY"), os.environ.get("FHA_INFORME")):
+        if ruta:
+            with open(ruta, "a", encoding="utf-8") as f:
+                f.write(md + "\n")
 
 
 def cmd_guiones(n: int) -> int:
@@ -45,9 +51,18 @@ def cmd_guiones(n: int) -> int:
     instalar.activar()
     init_db()
     ajustes.cargar()
+    import os
+    import time
+
+    limite = time.monotonic() + float(os.environ.get("FHA_LIMITE_MIN", "45")) * 60
     ok = 0
+    hechos = 0
     resumen(f"# Prueba de guiones · Football History AI\n")
     for i in range(n):
+        if time.monotonic() > limite:
+            resumen(f"\n⏱️ Parada por tiempo antes del guion {i + 1}, para no superar el límite de la ejecución.")
+            break
+        hechos = i + 1
         with session_scope() as s:
             v = Video(status="pending")
             s.add(v)
@@ -82,8 +97,54 @@ def cmd_guiones(n: int) -> int:
                     f"**Momento clave:** {sc['investigation']}\n\n**Desenlace:** {sc['ending']}\n\n"
                     f"_{sc['words']} palabras · {len(fc['claims'])} afirmaciones verificadas · "
                     f"{len(d['facts'])} hechos en la investigación_\n\n**Fuentes:**\n{fuentes}\n")
-    resumen(f"\n**Resultado:** {ok} de {n} guiones verificados.")
+    resumen(f"\n**Resultado:** {ok} de {n} guiones verificados ({hechos} intentados).")
     return 0 if ok == n else 1
+
+
+def preparar_motor(manual: bool = False) -> None:
+    """Activa contenido, estilo y protección del canal 2 y redirige los ajustes y el panel del motor."""
+    from app import cli as motor
+    from app import settings_store
+    from fha import ajustes, estilo, instalar, publicacion
+
+    instalar.activar()
+    estilo.aplicar()
+    publicacion.aplicar()
+
+    def cargar_ajustes():
+        data = ajustes.cargar()
+        if manual and not data.get("automation_enabled"):
+            # Ejecución lanzada a mano: se produce aunque la programación diaria esté en pausa.
+            settings_store.set_value("automation_enabled", True)
+        return data
+
+    motor.load_ajustes = cargar_ajustes
+    panel_original = motor.write_panel
+
+    def panel():
+        panel_original()
+        p = ROOT / "estado" / "PANEL.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("`ajustes.json`", "`canal/ajustes.json`"), encoding="utf-8")
+
+    motor.write_panel = panel
+
+
+def cmd_motor(cmd: str) -> int:
+    import os
+
+    from app import cli as motor
+    from app.db import init_db
+
+    manual = os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch") != "schedule"
+    init_db()
+    preparar_motor(manual)
+    if cmd == "producir":
+        return motor.cmd_producir()
+    if cmd == "conectar-youtube":
+        return motor.cmd_conectar()
+    motor.load_ajustes()
+    motor.write_panel()
+    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -104,6 +165,9 @@ def main(argv: list[str]) -> int:
     if cmd == "guiones":
         seguridad.comprobar_entorno()
         return cmd_guiones(int(argv[1]) if len(argv) > 1 else 5)
+    if cmd in ("producir", "conectar-youtube", "panel"):
+        seguridad.comprobar_entorno()
+        return cmd_motor(cmd)
     if cmd == "cifrar":
         print("Estado guardado cifrado" if estado.cifrar() else "No hay estado que guardar")
         return 0
