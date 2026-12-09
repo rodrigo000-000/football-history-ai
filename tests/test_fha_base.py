@@ -64,7 +64,7 @@ def test_entorno_del_canal_1_se_rechaza(monkeypatch, kw):
 
 def test_ajustes_del_canal():
     data = json.loads((ROOT / "canal" / "ajustes.json").read_text(encoding="utf-8"))
-    assert data["automation_enabled"] is False  # se activa en la fase 9
+    assert data["automation_enabled"] is True  # fase 9: programación diaria activa
     assert data["edge_voice"] == "es-ES-AlvaroNeural"
     assert data["publish_times"] != ["19:00"]
     from app import settings_store

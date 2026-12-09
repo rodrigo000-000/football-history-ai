@@ -1,6 +1,6 @@
 {
   "_ayuda": "Ajustes de FOOTBALL HISTORY AI. Edítalos desde GitHub (icono del lápiz). Se aplican en la siguiente ejecución. No afectan a EXPEDIENTES OLVIDADOS.",
-  "automation_enabled": false,
+  "automation_enabled": true,
   "modo_publicacion": "programado",
   "publish_times": ["21:00"],
   "videos_por_ejecucion": 1,
