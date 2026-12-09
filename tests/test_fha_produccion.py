@@ -125,3 +125,9 @@ def test_workflows_del_canal_2_aislados():
         assert "CHANNEL_NAME: Football History AI" in t
         assert "python -m fha.cli comprobar" in t
     assert "fha-data-" in (wf / "producir.yml").read_text(encoding="utf-8")
+
+
+def test_conectar_no_necesita_ffmpeg(motor_restaurable, monkeypatch):
+    """La conexión con YouTube se ejecuta sin ffmpeg instalado: no debe generar música ni efectos."""
+    monkeypatch.setattr(estilo, "aplicar", lambda: pytest.fail("no debe preparar el estilo"))
+    cli.preparar_motor(manual=True, produccion=False)

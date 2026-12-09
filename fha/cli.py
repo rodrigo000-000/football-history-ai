@@ -101,14 +101,15 @@ def cmd_guiones(n: int) -> int:
     return 0 if ok == n else 1
 
 
-def preparar_motor(manual: bool = False) -> None:
+def preparar_motor(manual: bool = False, produccion: bool = True) -> None:
     """Activa contenido, estilo y protección del canal 2 y redirige los ajustes y el panel del motor."""
     from app import cli as motor
     from app import settings_store
     from fha import ajustes, estilo, instalar, publicacion
 
     instalar.activar()
-    estilo.aplicar()
+    if produccion:  # música y efectos necesitan ffmpeg: solo al producir
+        estilo.aplicar()
     publicacion.aplicar()
 
     def cargar_ajustes():
@@ -137,7 +138,7 @@ def cmd_motor(cmd: str) -> int:
 
     manual = os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch") != "schedule"
     init_db()
-    preparar_motor(manual)
+    preparar_motor(manual, produccion=cmd == "producir")
     if cmd == "producir":
         return motor.cmd_producir()
     if cmd == "conectar-youtube":
