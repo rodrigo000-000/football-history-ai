@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Costes</h1>
+<div class="grid lg:grid-cols-3 gap-4">
+<div class="card"><div class="text-zinc-400">Hoy</div><div class="text-3xl font-bold">{{ '%.2f'|format(spent_day) }} $</div><div class="text-zinc-500">límite {{cfg.budget_daily_usd}} $</div></div>
+<div class="card"><div class="text-zinc-400">Este mes</div><div class="text-3xl font-bold">{{ '%.2f'|format(spent_month) }} $</div><div class="text-zinc-500">límite {{cfg.budget_monthly_usd}} $ (al alcanzarlo se pausa la automatización)</div></div>
+<div class="card"><div class="text-zinc-400">ElevenLabs (dato real de la API)</div>
+{% if eleven.error %}<div class="text-red-300">{{eleven.error}}</div>{% else %}
+<div class="text-xl font-bold">{{eleven.used}} / {{eleven.limit}} créditos</div><div class="text-zinc-500">plan {{eleven.tier}}</div>{% endif %}</div>
+</div>
+<div class="card"><h2 class="font-semibold mb-2">Por tipo (30 días)</h2><table class="w-full"><tr><th>Proveedor</th><th>Tipo</th><th>Llamadas</th><th>Unidades</th><th>USD</th></tr>
+{% for k in kinds %}<tr><td>{{k.provider}}</td><td>{{k.kind}}</td><td>{{k.n}}</td><td>{{ '%.0f'|format(k.units or 0) }}</td><td>{{ '%.2f'|format(k.usd) }}</td></tr>{% endfor %}</table>
+<p class="text-zinc-500 mt-2">Los importes se calculan con los precios unitarios de Ajustes (precios de lista). Concílialos cada mes con las facturas de Anthropic, ElevenLabs y fal.ai.</p></div>
+<div class="card"><h2 class="font-semibold mb-2">Por día</h2><table class="w-full"><tr><th>Día</th><th>Anthropic</th><th>ElevenLabs</th><th>fal.ai</th><th>Total</th></tr>
+{% for d,p in table.items() %}<tr><td>{{d}}</td><td>{{ '%.2f'|format(p.get('anthropic',0)) }}</td><td>{{ '%.2f'|format(p.get('elevenlabs',0)) }}</td><td>{{ '%.2f'|format(p.get('fal',0)) }}</td><td><b>{{ '%.2f'|format(p.values()|sum) }}</b></td></tr>{% endfor %}</table></div>
+{% endblock %}

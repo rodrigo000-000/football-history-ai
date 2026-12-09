@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es" class="h-full bg-zinc-950">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Crime AI · Panel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>.card{background:#18181b;border:1px solid #27272a;border-radius:.75rem;padding:1.25rem}
+.btn{display:inline-block;padding:.45rem .9rem;border-radius:.5rem;font-weight:600;font-size:.875rem}
+.btn-red{background:#b91c1c;color:#fff}.btn-red:hover{background:#dc2626}
+.btn-gray{background:#3f3f46;color:#fff}.btn-gray:hover{background:#52525b}
+.btn-green{background:#15803d;color:#fff}.btn-green:hover{background:#16a34a}
+input,select,textarea{background:#09090b;border:1px solid #3f3f46;border-radius:.4rem;padding:.4rem .6rem;color:#e4e4e7;width:100%}
+th{color:#a1a1aa;font-weight:500;text-align:left;padding:.4rem}td{padding:.4rem;border-top:1px solid #27272a;vertical-align:top}
+label{font-size:.8rem;color:#a1a1aa}</style>
+</head>
+<body class="h-full text-zinc-200 text-sm">
+<div class="flex min-h-full">
+  <aside class="w-56 bg-black border-r border-zinc-800 p-4 space-y-1 shrink-0">
+    <div class="text-lg font-bold text-red-500 mb-4">EXPEDIENTES OLVIDADOS</div>
+    {% for href,label in [('/', 'Resumen'),('/videos','Vídeos'),('/cases','Casos'),('/costs','Costes'),('/stats','Estadísticas'),('/settings','Ajustes'),('/integrations','Integraciones'),('/logs','Registros')] %}
+    <a href="{{href}}" class="block px-3 py-2 rounded hover:bg-zinc-800">{{label}}</a>
+    {% endfor %}
+    <form method="post" action="/automation/toggle" class="pt-6">
+      {% if automation_enabled %}
+      <div class="text-green-400 mb-2">● Automatización activa</div>
+      <button class="btn btn-gray w-full">Pausar</button>
+      {% else %}
+      <div class="text-amber-400 mb-2">● Automatización en pausa</div>
+      <button class="btn btn-green w-full">Activar</button>
+      {% endif %}
+    </form>
+  </aside>
+  <main class="flex-1 p-6 space-y-6 overflow-x-auto">{% block content %}{% endblock %}</main>
+</div>
+</body></html>

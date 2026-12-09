@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Integraciones</h1>
+{% if msg %}<div class="card {{ 'text-red-300' if msg.startswith('ERROR') else 'text-green-400' }}">{{msg}}</div>{% endif %}
+<div class="grid md:grid-cols-2 gap-4">
+<div class="card"><div class="flex justify-between"><b>Voz (Edge / Piper / ElevenLabs)</b><span class="text-green-400">sin clave</span></div>
+<div class="text-zinc-400 mb-3">Genera una frase de prueba con el primer motor que funcione</div><form method="post" action="/integrations/test/voz"><button class="btn btn-gray">Probar voz</button></form></div>
+{% for key,label,desc in [('gemini','Google Gemini · GRATIS','Investigación con Google Search, guion, verificación y metadatos'),('stock','Pixabay / Wikimedia / Pexels · GRATIS','Clips de vídeo reales con movimiento (Wikimedia sin clave)'),('anthropic','Anthropic (Claude) · opcional de pago','Alternativa más rigurosa a Gemini'),('elevenlabs','ElevenLabs · opcional','Voz premium (plan gratis: 10.000 créditos/mes, no comercial)'),('fal','fal.ai · opcional de pago','Recreaciones con IA y movimiento real')] %}
+<div class="card"><div class="flex justify-between"><b>{{label}}</b><span class="{{ 'text-green-400' if keys[key] else 'text-red-400' }}">{{ 'clave configurada' if keys[key] else 'falta clave en .env' }}</span></div>
+<div class="text-zinc-400 mb-3">{{desc}}</div><form method="post" action="/integrations/test/{{key}}"><button class="btn btn-gray">Probar conexión</button></form></div>
+{% endfor %}
+<div class="card"><div class="flex justify-between"><b>YouTube</b><span class="{{ 'text-green-400' if channel else 'text-amber-400' }}">{{ ('conectado: ' ~ channel.title) if channel else 'sin conectar' }}</span></div>
+<div class="text-zinc-400 mb-1">URI de redirección autorizada que debes poner en Google Cloud:</div><code class="text-xs bg-black p-1 rounded block mb-3">{{redirect_uri}}</code>
+{% if not keys.google %}<div class="text-red-400 mb-2">Faltan GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET</div>{% endif %}
+{% if not keys.secret %}<div class="text-red-400 mb-2">Falta SECRET_KEY</div>{% endif %}
+<div class="flex gap-2"><a class="btn btn-red" href="/integrations/youtube/connect">{{ 'Reconectar' if channel else 'Conectar canal' }}</a>
+{% if channel %}<form method="post" action="/integrations/test/youtube"><button class="btn btn-gray">Probar</button></form>{% endif %}</div></div>
+</div>
+<div class="card"><h2 class="font-semibold mb-2">Biblioteca de audio</h2>
+<div class="text-zinc-400 mb-2">Música: {{ music|join(', ') if music else 'vacía' }}. Por defecto se generan 6 pistas ambientales por código (gratis). Para más calidad, descarga pistas y efectos gratuitos de la YouTube Audio Library y cópialos en <code>data/library/music/</code> y <code>data/library/sfx/</code> (efectos con nombre: rain, thunder, footsteps, door, typewriter, clock…).</div>
+<form method="post" action="/library/bootstrap"><button class="btn btn-gray">Generar biblioteca de música</button></form></div>
+{% endblock %}

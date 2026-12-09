@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block content %}
+<div class="flex items-center justify-between">
+<h1 class="text-2xl font-bold">Vídeo #{{v.id}} · {{ STATUS_LABELS.get(v.status, v.status) }}{% if v.running %} <span class="text-amber-400 text-base">⟳ en proceso</span>{% endif %}</h1>
+<div class="flex gap-2">
+{% if v.status == 'awaiting_approval' %}<form method="post" action="/videos/{{v.id}}/approve"><button class="btn btn-green">Aprobar (se programará)</button></form>{% endif %}
+{% if v.status in ['ready','awaiting_approval'] %}<form method="post" action="/videos/{{v.id}}/publish-now"><button class="btn btn-red">Publicar ya</button></form>{% endif %}
+{% if not v.running and v.status not in ['scheduled','published','discarded'] %}<form method="post" action="/videos/{{v.id}}/retry"><button class="btn btn-gray">Reintentar / continuar</button></form>
+<form method="post" action="/videos/{{v.id}}/discard"><button class="btn btn-gray">Descartar</button></form>{% endif %}
+</div></div>
+{% if v.error %}<div class="card border-red-800 text-red-300 whitespace-pre-wrap text-xs">{{ v.error }}</div>{% endif %}
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card">{% if v.final %}<video controls class="w-full rounded" src="/media/{{v.id}}/final"></video>{% else %}<div class="text-zinc-500">Vídeo aún no montado</div>{% endif %}
+  {% if v.url %}<a class="text-red-400 block mt-2" href="{{v.url}}" target="_blank">{{v.url}}</a>{% endif %}
+  {% if v.publish_at %}<div class="text-zinc-400">Publicación: {{ v.publish_at.strftime('%d/%m/%Y %H:%M') }} UTC</div>{% endif %}
+  {% if v.stats %}<div class="text-zinc-400">👁 {{v.stats.viewCount}} · 👍 {{v.stats.get('likeCount','')}} · 💬 {{v.stats.get('commentCount','')}}</div>{% endif %}
+  <div class="mt-2 text-zinc-400">Coste total: <b>{{ '%.2f'|format(total_cost) }} $</b></div>
+  </div>
+  <div class="card lg:col-span-2 space-y-3">
+    {% if v.case %}<div><span class="text-zinc-400">Caso:</span> <b>{{v.case.name}}</b></div>{% endif %}
+    {% if v.meta %}<div><span class="text-zinc-400">Título:</span> <b>{{v.meta.title}}</b></div>
+    <pre class="whitespace-pre-wrap text-xs bg-black p-3 rounded">{{v.meta.description}}</pre>
+    <div class="text-zinc-400">Tags: {{ v.meta.tags|join(', ') }}</div>{% endif %}
+    {% if v.script %}<div><div class="text-zinc-400">Guion ({{v.script.words}} palabras):</div>
+    {% for k,l in [('hook','Gancho'),('context','Contexto'),('story','Historia'),('investigation','Investigación'),('ending','Final')] %}<p><span class="text-red-400">{{l}}:</span> {{ v.script[k] }}</p>{% endfor %}</div>{% endif %}
+  </div>
+</div>
+{% if v.fact_check %}<div class="card"><h2 class="font-semibold mb-2">Verificación de hechos · {{ 'SUPERADA' if v.fact_check.passed else 'NO SUPERADA' }}</h2>
+<table class="w-full"><tr><th>Afirmación</th><th>Veredicto</th><th>Fuentes</th></tr>
+{% for c in v.fact_check.claims %}<tr><td>{{c.text}}<div class="text-zinc-500">{{c.note}}</div></td><td class="{{ 'text-green-400' if c.verdict in ['supported','disputed_but_framed'] else 'text-red-400' }}">{{c.verdict}}</td>
+<td class="text-xs">{% for u in c.sources %}<a class="text-zinc-400 block truncate max-w-xs" href="{{u}}" target="_blank">{{u}}</a>{% endfor %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if v.case and v.case.dossier %}<div class="card"><h2 class="font-semibold mb-2">Fuentes de la investigación</h2>
+{% for s in v.case.dossier.sources %}<div><a class="text-red-400" href="{{s.url}}" target="_blank">{{s.title}}</a> <span class="text-zinc-500">{{s.publisher}}</span></div>{% endfor %}</div>{% endif %}
+{% if v.qc %}<div class="card"><h2 class="font-semibold mb-2">Control de calidad</h2><pre class="text-xs whitespace-pre-wrap">{{ v.qc|tojson(indent=2) }}</pre></div>{% endif %}
+{% if scenes %}<div class="card"><h2 class="font-semibold mb-2">Escenas</h2><div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
+{% for s in scenes %}<div class="text-xs space-y-1">
+{% if s.clip %}<video muted loop playsinline onmouseover="this.play()" class="rounded w-full" src="/media/{{v.id}}/clip_{{ '%02d'|format(s.idx) }}.mp4"></video>
+{% elif s.key %}<img class="rounded w-full" src="/media/{{v.id}}/key_{{ '%02d'|format(s.idx) }}.jpg">{% endif %}
+<div class="text-red-400">{{s.idx}} · {{s.section}} · {{ '%.1f'|format(s.start) }}s +{{ '%.1f'|format(s.dur) }}s {{ s.sfx }}</div>
+<div class="text-zinc-400">{{ s.motion }}</div></div>{% endfor %}</div></div>{% endif %}
+<div class="grid lg:grid-cols-2 gap-4">
+<div class="card"><h2 class="font-semibold mb-2">Registro</h2>{% for l in logs %}<div class="{{ 'text-red-300' if l.level=='error' else ('text-amber-300' if l.level=='warn' else '') }}"><span class="text-zinc-500">{{ l.at.strftime('%d/%m %H:%M:%S') }}</span> [{{l.step}}] {{l.msg}}</div>{% endfor %}</div>
+<div class="card"><h2 class="font-semibold mb-2">Costes</h2><table class="w-full">{% for c in costs %}<tr><td>{{c.provider}}</td><td>{{c.kind}}</td><td>{{ '%.3f'|format(c.usd) }} $</td><td class="text-zinc-500 text-xs">{{c.detail}}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

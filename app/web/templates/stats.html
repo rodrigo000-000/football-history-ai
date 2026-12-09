@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Estadísticas del canal</h1>
+<div class="card"><table class="w-full"><tr><th>Fecha</th><th>Suscriptores</th><th>Visualizaciones</th><th>Vídeos</th></tr>
+{% for c in channel[:30] %}<tr><td>{{ c.at.strftime('%d/%m %H:%M') }}</td><td>{{c.subs}}</td><td>{{c.views}}</td><td>{{c.videos}}</td></tr>{% else %}<tr><td colspan="4" class="text-zinc-500">Sin datos</td></tr>{% endfor %}</table></div>
+<div class="card"><h2 class="font-semibold mb-2">Vídeos por visualizaciones</h2><table class="w-full"><tr><th>#</th><th>Título</th><th>Vistas</th><th>Me gusta</th><th>Comentarios</th></tr>
+{% for v in vids %}<tr><td><a class="text-red-400" href="/videos/{{v.id}}">#{{v.id}}</a></td><td><a href="{{v.url}}" target="_blank">{{v.title}}</a></td><td>{{v.views}}</td><td>{{v.likes}}</td><td>{{v.comments}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

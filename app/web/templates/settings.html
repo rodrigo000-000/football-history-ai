@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Ajustes</h1>
+{% if saved %}<div class="card text-green-400">Ajustes guardados</div>{% endif %}
+<form method="post" action="/settings" class="space-y-6">
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Modo de coste y servicios</h2>
+<div><label>Guion e investigación</label><select name="llm_provider">
+<option value="gemini" {% if cfg.llm_provider=='gemini' %}selected{% endif %}>Gemini (gratis)</option>
+<option value="anthropic" {% if cfg.llm_provider=='anthropic' %}selected{% endif %}>Claude Opus 5.5 (de pago, más riguroso)</option></select></div>
+<div><label>Imágenes</label><select name="visual_mode">
+<option value="stock" {% if cfg.visual_mode=='stock' %}selected{% endif %}>Archivo Pexels/Pixabay (gratis)</option>
+<option value="ai" {% if cfg.visual_mode=='ai' %}selected{% endif %}>Recreaciones con IA en fal.ai (de pago)</option></select></div>
+<div><label>Música y efectos</label><select name="audio_source">
+<option value="free" {% if cfg.audio_source=='free' %}selected{% endif %}>Gratis (generada por código + tus pistas)</option>
+<option value="elevenlabs" {% if cfg.audio_source=='elevenlabs' %}selected{% endif %}>ElevenLabs (requiere plan de pago)</option></select></div>
+<div><label>Motores de voz por orden (edge, piper, elevenlabs)</label><input name="tts_engines" value="{{cfg.tts_engines|join(', ')}}"></div>
+<div><label>Voz Edge</label><input name="edge_voice" value="{{cfg.edge_voice}}"></div>
+<div class="grid grid-cols-2 gap-2"><div><label>Velocidad Edge</label><input name="edge_rate" value="{{cfg.edge_rate}}"></div><div><label>Tono Edge</label><input name="edge_pitch" value="{{cfg.edge_pitch}}"></div></div>
+<div><label>Voz Piper</label><input name="piper_voice" value="{{cfg.piper_voice}}"></div>
+<div><label>Lentitud Piper (1 = normal)</label><input name="piper_length_scale" value="{{cfg.piper_length_scale}}"></div>
+<div><label>Plan ElevenLabs</label><select name="elevenlabs_plan"><option value="free" {% if cfg.elevenlabs_plan=='free' %}selected{% endif %}>Gratis (no comercial, cita elevenlabs.io)</option><option value="paid" {% if cfg.elevenlabs_plan=='paid' %}selected{% endif %}>De pago</option></select></div>
+<div><label>Modelo Gemini</label><input name="gemini_model" value="{{cfg.gemini_model}}"></div>
+<div><label>Modelo Gemini con búsqueda</label><input name="gemini_search_model" value="{{cfg.gemini_search_model}}"></div>
+</div>
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Publicación</h2>
+<div><label>Vídeos al día</label><input name="videos_per_day" value="{{cfg.videos_per_day}}"></div>
+<div><label>Horarios (HH:MM, separados por comas, hora de Madrid)</label><input name="publish_times" value="{{cfg.publish_times|join(', ')}}"></div>
+<div><label>Días de vídeos listos por adelantado</label><input name="buffer_days" value="{{cfg.buffer_days}}"></div>
+<div><label>Producciones en paralelo</label><input name="max_parallel_productions" value="{{cfg.max_parallel_productions}}"></div>
+<div class="flex items-center gap-2 pt-5"><input type="checkbox" class="w-auto" name="require_manual_approval" {% if cfg.require_manual_approval %}checked{% endif %}><label>Exigir mi aprobación antes de programar</label></div>
+<div><label>Categoría YouTube (27 = Educación)</label><input name="youtube_category_id" value="{{cfg.youtube_category_id}}"></div>
+<div class="md:col-span-2"><label>Etiquetas por defecto</label><input name="youtube_default_tags" value="{{cfg.youtube_default_tags|join(', ')}}"></div>
+<div><label>Firma del canal</label><input name="channel_tagline" value="{{cfg.channel_tagline}}"></div>
+</div>
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Presupuesto (USD) · 0 = no se permite ningún gasto</h2>
+<div><label>Máximo diario</label><input name="budget_daily_usd" value="{{cfg.budget_daily_usd}}"></div>
+<div><label>Máximo mensual</label><input name="budget_monthly_usd" value="{{cfg.budget_monthly_usd}}"></div>
+</div>
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Guion</h2>
+<div><label>Duración objetivo (s)</label><input name="target_duration_s" value="{{cfg.target_duration_s}}"></div>
+<div><label>Palabras mín.</label><input name="script_min_words" value="{{cfg.script_min_words}}"></div>
+<div><label>Palabras máx.</label><input name="script_max_words" value="{{cfg.script_max_words}}"></div>
+<div><label>Modelo Claude</label><input name="llm_model" value="{{cfg.llm_model}}"></div>
+<div><label>Esfuerzo (low/medium/high/xhigh)</label><input name="llm_effort" value="{{cfg.llm_effort}}"></div>
+</div>
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Voz (ElevenLabs)</h2>
+<div><label>Voz</label><select name="elevenlabs_voice_id"><option value="{{cfg.elevenlabs_voice_id}}">{{cfg.elevenlabs_voice_id or '— elige —'}}</option>
+{% for vo in voices %}<option value="{{vo.voice_id}}" {% if vo.voice_id==cfg.elevenlabs_voice_id %}selected{% endif %}>{{vo.name}} {{ vo.labels.get('accent','') }} {{ vo.labels.get('gender','') }}</option>{% endfor %}</select>
+<div class="text-zinc-500 text-xs mt-1">Solo aparecen las voces de "Mis voces". Añade antes una voz castellana masculina grave desde la Voice Library.</div></div>
+<div><label>Modelo</label><input name="elevenlabs_model_id" value="{{cfg.elevenlabs_model_id}}"></div>
+<div><label>Velocidad (0.7-1.2)</label><input name="elevenlabs_speed" value="{{cfg.elevenlabs_speed}}"></div>
+<div><label>Estabilidad</label><input name="elevenlabs_stability" value="{{cfg.elevenlabs_stability}}"></div>
+<div><label>Similitud</label><input name="elevenlabs_similarity" value="{{cfg.elevenlabs_similarity}}"></div>
+<div><label>Estilo</label><input name="elevenlabs_style" value="{{cfg.elevenlabs_style}}"></div>
+<div><label>Volumen música (dB)</label><input name="music_volume_db" value="{{cfg.music_volume_db}}"></div>
+<div class="flex items-center gap-2 pt-5"><input type="checkbox" class="w-auto" name="sfx_enabled" {% if cfg.sfx_enabled %}checked{% endif %}><label>Efectos de sonido</label></div>
+</div>
+<div class="card grid md:grid-cols-3 gap-4"><h2 class="md:col-span-3 font-semibold">Vídeo</h2>
+<div><label>Servicio de generación</label><select name="video_provider">{% for k,p in providers.items() %}<option value="{{k}}" {% if k==cfg.video_provider %}selected{% endif %}>{{p.label}} · {{p.usd_per_second}} $/s</option>{% endfor %}</select></div>
+<div><label>Segundos por plano</label><input name="clip_seconds" value="{{cfg.clip_seconds}}"></div>
+<div><label>Modelo de imagen (fal)</label><input name="image_endpoint" value="{{cfg.image_endpoint}}"></div>
+<div class="md:col-span-3"><label>Estilo visual (se añade a cada escena)</label><textarea name="visual_style" rows="3">{{cfg.visual_style}}</textarea></div>
+<details class="md:col-span-3"><summary class="cursor-pointer text-zinc-400">Avanzado: proveedores de vídeo (JSON)</summary>
+<textarea name="video_providers_json" rows="14" class="font-mono text-xs mt-2">{{ providers|tojson(indent=2) }}</textarea></details>
+</div>
+<div class="card grid md:grid-cols-4 gap-4"><h2 class="md:col-span-4 font-semibold">Precios unitarios para el cálculo de costes</h2>
+<div><label>Claude entrada $/MTok</label><input name="price_llm_input_per_mtok" value="{{cfg.price_llm_input_per_mtok}}"></div>
+<div><label>Claude salida $/MTok</label><input name="price_llm_output_per_mtok" value="{{cfg.price_llm_output_per_mtok}}"></div>
+<div><label>Búsqueda web $/1000</label><input name="price_web_search_per_1k" value="{{cfg.price_web_search_per_1k}}"></div>
+<div><label>ElevenLabs $/1000 caracteres</label><input name="price_tts_per_1k_chars" value="{{cfg.price_tts_per_1k_chars}}"></div>
+<div><label>Imagen $/unidad</label><input name="price_image_usd" value="{{cfg.price_image_usd}}"></div>
+</div>
+<button class="btn btn-red">Guardar</button>
+</form>{% endblock %}

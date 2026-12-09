@@ -1,0 +1,22 @@
+{
+  "_ayuda": "Ajustes de FOOTBALL HISTORY AI. Edítalos desde GitHub (icono del lápiz). Se aplican en la siguiente ejecución. No afectan a EXPEDIENTES OLVIDADOS.",
+  "automation_enabled": false,
+  "modo_publicacion": "programado",
+  "publish_times": ["21:00"],
+  "videos_por_ejecucion": 1,
+  "llm_provider": "gemini",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "gemini_search_model": "gemini-3.5-flash-lite",
+  "gemini_google_search": false,
+  "tts_engines": ["edge", "piper"],
+  "edge_voice": "es-ES-AlvaroNeural",
+  "edge_rate": "+2%",
+  "edge_pitch": "-2Hz",
+  "visual_mode": "stock",
+  "audio_source": "free",
+  "budget_daily_usd": 0,
+  "budget_monthly_usd": 0,
+  "youtube_category_id": "17",
+  "youtube_default_tags": ["Football History AI", "historia del fútbol", "fútbol", "leyendas del fútbol", "documental"],
+  "channel_tagline": "Football History AI · La historia del fútbol en 60 segundos."
+}
