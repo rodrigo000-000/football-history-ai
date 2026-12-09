@@ -110,6 +110,9 @@ def preparar_motor(manual: bool = False, produccion: bool = True) -> None:
     instalar.activar()
     if produccion:  # música y efectos necesitan ffmpeg: solo al producir
         estilo.aplicar()
+        from fha.animacion import plan as animacion
+
+        animacion.instalar()  # solo actúa si canal/ajustes.json dice "fha_visual": "animacion"
     publicacion.aplicar()
 
     def cargar_ajustes():
