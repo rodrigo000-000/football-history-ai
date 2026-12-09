@@ -71,14 +71,19 @@ def research_case(case: dict, video_id: int) -> dict:
         "(jugadores, entrenadores, árbitros, clubes, selecciones), desarrollo en orden, el momento clave (gol, jugada, "
         "decisión, fichaje...), resultado exacto, fecha y estadio cuando existan, y consecuencias o legado. "
         "Recoge también el contexto visual: tipo de estadio, época, equipaciones, ambiente, ciudad.\n"
-        "Para CADA dato indica qué URLs lo respaldan. Marca como disputado lo que las fuentes no coincidan.\n"
+        "Extrae entre 12 y 20 datos concretos y comprobables (fechas, resultados, nombres, lugares, cifras), "
+        "uno por línea. Para CADA dato indica TODAS las URLs de los documentos que lo contienen: cada edición de "
+        "Wikipedia en otro idioma cuenta como fuente independiente, así que revisa todas. "
+        "Marca como disputado lo que las fuentes no coincidan.\n"
         "Evalúa si la historia es apta según las normas editoriales.\n"
         "En el formato final: 'investigation' = el momento clave de la historia; 'outcome' = desenlace y legado; "
         "'sensitivity' = riesgos (acusaciones a personas vivas, datos disputados).",
         "research", video_id,
     )
     return llm.structured(system, "Convierte este informe de investigación al formato pedido, sin añadir nada que no "
-                                  f"esté en él. Numera los hechos F1, F2...\n\n{report}",
+                                  "esté en él. Numera los hechos F1, F2... Conserva TODOS los datos del informe y, en "
+                                  "cada uno, todas sus URLs; independent_sources = número de URLs distintas que lo "
+                                  f"respaldan.\n\n{report}",
                           llm.SCHEMA_DOSSIER, "research_struct", video_id)
 
 

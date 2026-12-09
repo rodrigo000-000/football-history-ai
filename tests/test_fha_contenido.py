@@ -14,6 +14,7 @@ def futbol(monkeypatch):
     for n in instalar.SUSTITUCIONES_LLM:
         monkeypatch.setattr(llm, n, getattr(llm, n))
     monkeypatch.setattr(gemini, "WIKI_UA", gemini.WIKI_UA)
+    monkeypatch.setattr(gemini, "_retry", gemini._retry)
     monkeypatch.setattr(stock, "WIKI_UA", stock.WIKI_UA)
     monkeypatch.setattr(settings_store, "DEFAULTS", dict(settings_store.DEFAULTS))
     instalar.activar()
@@ -111,3 +112,68 @@ def test_metadatos_con_hashtags_del_canal(monkeypatch):
     llamadas = _captura(monkeypatch, {})
     contenido.make_metadata("texto", DOSSIER, "tagline", 1)
     assert "#HistoriaDelFútbol" in llamadas[0][3]
+
+
+class _Err(Exception):
+    pass
+
+
+def _api_error(code, msg="x"):
+    from google.genai import errors
+    e = errors.APIError.__new__(errors.APIError)
+    Exception.__init__(e, msg)
+    e.code = code
+    return e
+
+
+def test_saturacion_503_pasa_rapido_al_siguiente_modelo(monkeypatch):
+    import time
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    n = {"c": 0}
+
+    def falla():
+        n["c"] += 1
+        raise _api_error(503)
+
+    from google.genai import errors
+    with pytest.raises(errors.APIError):
+        instalar._retry_rapido(falla)
+    assert n["c"] == 2  # un reintento corto y se cede al siguiente modelo
+
+
+def test_limite_por_minuto_429_espera_y_reintenta(monkeypatch):
+    import time
+    esperas = []
+    monkeypatch.setattr(time, "sleep", esperas.append)
+    n = {"c": 0}
+
+    def dos_429():
+        n["c"] += 1
+        if n["c"] < 3:
+            raise _api_error(429, "rate limit per minute")
+        return "ok"
+
+    assert instalar._retry_rapido(dos_429) == "ok" and esperas == [15, 30]
+
+
+def test_429_diario_no_espera(monkeypatch):
+    import time
+    monkeypatch.setattr(time, "sleep", lambda s: pytest.fail("no debe esperar"))
+    from google.genai import errors
+
+    def diario():
+        raise _api_error(429, "Quota exceeded per day")
+
+    with pytest.raises(errors.APIError):
+        instalar._retry_rapido(diario)
+
+
+def test_investigacion_pide_muchos_datos_con_todas_sus_fuentes(monkeypatch):
+    llamadas = _captura(monkeypatch, {})
+    contenido.research_case({"name": "Maracanazo", "country": "Brasil", "year": "1950"}, 1)
+    assert "entre 12 y 20 datos" in llamadas[0][3]
+    assert "independent_sources = número de URLs distintas" in llamadas[1][3]
+
+
+def test_activar_cambia_reintentos(futbol):
+    assert gemini._retry is instalar._retry_rapido

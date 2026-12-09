@@ -11,6 +11,7 @@ def entorno(monkeypatch):
     for n in instalar.SUSTITUCIONES_LLM:
         monkeypatch.setattr(llm, n, getattr(llm, n))
     monkeypatch.setattr(gemini, "WIKI_UA", gemini.WIKI_UA)
+    monkeypatch.setattr(gemini, "_retry", gemini._retry)
     monkeypatch.setattr(stock, "WIKI_UA", stock.WIKI_UA)
     monkeypatch.setattr(settings_store, "DEFAULTS", dict(settings_store.DEFAULTS))
     n = {"c": 0}
@@ -76,3 +77,13 @@ def test_guiones_se_niega_con_configuracion_del_canal_1(entorno, monkeypatch):
     from fha.seguridad import ConfiguracionCruzada
     with pytest.raises(ConfiguracionCruzada):
         cli.main(["guiones", "1"])
+
+
+def test_parada_por_tiempo_y_informe(entorno, monkeypatch, tmp_path, capsys):
+    informe = tmp_path / "guiones.md"
+    monkeypatch.setenv("FHA_INFORME", str(informe))
+    monkeypatch.setenv("FHA_LIMITE_MIN", "0")
+    cli.main(["guiones", "3"])
+    texto = informe.read_text(encoding="utf-8")
+    assert "Parada por tiempo antes del guion 1" in texto
+    assert "0 de 3 guiones verificados (0 intentados)" in texto
