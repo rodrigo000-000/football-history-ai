@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Vídeos</h1>
+<div class="flex flex-wrap gap-2">
+<a class="btn btn-gray" href="/videos">Todos</a>
+{% for k in ['awaiting_approval','ready','scheduled','published','failed','discarded'] %}<a class="btn btn-gray" href="/videos?status={{k}}">{{ STATUS_LABELS[k] }}</a>{% endfor %}
+</div>
+<div class="card"><table class="w-full"><tr><th>#</th><th>Estado</th><th>Caso / título</th><th>Publicación</th><th>Vistas</th><th>Coste</th><th>Error</th></tr>
+{% for r in rows %}<tr>
+<td><a class="text-red-400" href="/videos/{{r.id}}">#{{r.id}}</a></td>
+<td>{{ STATUS_LABELS.get(r.status, r.status) }}{% if r.running %} <span class="text-amber-400">⟳</span>{% endif %}</td>
+<td>{{ r.title or r.case }}<div class="text-zinc-500">{{ r.case if r.title }}</div></td>
+<td>{% if r.publish_at %}{{ r.publish_at.strftime('%d/%m %H:%M') }}{% endif %} {% if r.url %}<a class="text-red-400" href="{{r.url}}" target="_blank">ver</a>{% endif %}</td>
+<td>{{ r.views or '' }}</td><td>{{ '%.2f'|format(r.cost) }} $</td><td class="text-red-300">{{ r.error }}</td></tr>
+{% else %}<tr><td colspan="7" class="text-zinc-500">No hay vídeos</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

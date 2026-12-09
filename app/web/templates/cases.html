@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Casos</h1>
+<div class="card"><table class="w-full"><tr><th>Caso</th><th>País</th><th>Año</th><th>Categoría</th><th>Estado</th><th>Fuentes</th><th>Motivo de descarte</th></tr>
+{% for r in rows %}<tr><td>{{r.name}}</td><td>{{r.country}}</td><td>{{r.year}}</td><td>{{r.category}}</td>
+<td class="{{ 'text-green-400' if r.status=='used' else ('text-red-400' if r.status=='rejected' else 'text-zinc-400') }}">{{ {'used':'Usado','rejected':'Descartado','candidate':'Candidato'}.get(r.status, r.status) }}</td>
+<td>{{r.sources}}</td><td class="text-zinc-400">{{r.reason}}</td></tr>{% else %}<tr><td colspan="7" class="text-zinc-500">Aún no hay casos</td></tr>{% endfor %}
+</table></div>{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block content %}
+<div class="flex items-center justify-between"><h1 class="text-2xl font-bold">Resumen</h1>
+<form method="post" action="/videos/new"><button class="btn btn-red">Producir un vídeo ahora</button></form></div>
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+  {% for label,val in [('En producción', in_progress),('Pend. aprobación', counts.get('awaiting_approval',0)),('Listos', counts.get('ready',0)),('Programados', counts.get('scheduled',0)),('Publicados', counts.get('published',0)),('Fallidos', counts.get('failed',0))] %}
+  <div class="card"><div class="text-zinc-400">{{label}}</div><div class="text-3xl font-bold">{{val}}</div></div>
+  {% endfor %}
+</div>
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card space-y-2"><h2 class="font-semibold">Presupuesto</h2>
+    <div>Hoy: <b>{{ '%.2f'|format(spent_day) }} $</b> de {{ cfg.budget_daily_usd }} $</div>
+    <div class="h-2 bg-zinc-800 rounded"><div class="h-2 bg-red-600 rounded" style="width:{{ [100, (spent_day/(cfg.budget_daily_usd or 1)*100)]|min }}%"></div></div>
+    <div>Mes: <b>{{ '%.2f'|format(spent_month) }} $</b> de {{ cfg.budget_monthly_usd }} $</div>
+    <div class="h-2 bg-zinc-800 rounded"><div class="h-2 bg-red-600 rounded" style="width:{{ [100, (spent_month/(cfg.budget_monthly_usd or 1)*100)]|min }}%"></div></div>
+    <div class="text-zinc-400">Coste estimado por vídeo: {{ estimate }} $ · {{ provider.label }}</div>
+    <div class="text-zinc-400">Últimos 30 días: {% for p,v in by_provider.items() %}{{p}} {{ '%.2f'|format(v) }} $ · {% endfor %}</div>
+  </div>
+  <div class="card"><h2 class="font-semibold mb-2">Próximas publicaciones</h2>
+    {% for u in upcoming %}<div class="py-1 border-t border-zinc-800"><a class="text-red-400" href="/videos/{{u.id}}">#{{u.id}}</a> {{u.title}}<br><span class="text-zinc-400">{{ u.at.strftime('%d/%m %H:%M') if u.at }} UTC</span></div>
+    {% else %}<div class="text-zinc-500">Nada programado</div>{% endfor %}
+  </div>
+  <div class="card"><h2 class="font-semibold mb-2">Canal</h2>
+    {% if channel %}<div>Suscriptores: <b>{{channel.subs}}</b></div><div>Visualizaciones: <b>{{channel.views}}</b></div><div>Vídeos: <b>{{channel.videos}}</b></div>
+    {% else %}<div class="text-zinc-500">Sin datos todavía (se actualiza cada 6 h tras conectar YouTube)</div>{% endif %}
+    <div class="mt-3 text-zinc-400">{{cfg.videos_per_day}} vídeo(s)/día a las {{ cfg.publish_times|join(', ') }} · aprobación manual: {{ 'sí' if cfg.require_manual_approval else 'no' }}</div>
+  </div>
+</div>
+<div class="card"><h2 class="font-semibold mb-2">Errores recientes</h2>
+  {% for e in errors %}<div class="py-1 border-t border-zinc-800"><span class="text-zinc-500">{{ e.at.strftime('%d/%m %H:%M') }}</span> {% if e.video_id %}<a class="text-red-400" href="/videos/{{e.video_id}}">#{{e.video_id}}</a>{% endif %} [{{e.step}}] {{e.msg}}</div>
+  {% else %}<div class="text-zinc-500">Sin errores</div>{% endfor %}
+</div>
+{% endblock %}

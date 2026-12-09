@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="text-2xl font-bold">Registros</h1>
+<div class="flex gap-2"><a class="btn btn-gray" href="/logs">Todos</a><a class="btn btn-gray" href="/logs?level=error">Errores</a><a class="btn btn-gray" href="/logs?level=warn">Avisos</a></div>
+<div class="card font-mono text-xs space-y-1">{% for r in rows %}<div class="{{ 'text-red-300' if r.level=='error' else ('text-amber-300' if r.level=='warn' else '') }}"><span class="text-zinc-500">{{ r.at.strftime('%d/%m %H:%M:%S') }}</span> {% if r.video_id %}<a class="text-red-400" href="/videos/{{r.video_id}}">#{{r.video_id}}</a>{% endif %} [{{r.step}}] {{r.msg}}</div>{% endfor %}</div>
+{% endblock %}

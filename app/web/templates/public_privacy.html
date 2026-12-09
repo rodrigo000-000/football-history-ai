@@ -1,0 +1,22 @@
+{% extends "public_base.html" %}{% block title %}Política de privacidad · {{channel}}{% endblock %}{% block content %}
+<h1>Política de privacidad</h1>
+<p>Última actualización: {{updated}}.</p>
+<p>Esta política describe cómo la aplicación de producción de <b>{{channel}}</b> («la aplicación») trata los datos obtenidos a través de las API de Google y YouTube.</p>
+<h2>1. Quién usa la aplicación</h2>
+<p>La aplicación es de uso privado: la utiliza únicamente el titular del canal para gestionar su propio canal de YouTube. No está abierta al público y no recoge datos de otras personas.</p>
+<h2>2. Datos a los que accede</h2>
+<ul>
+<li><b>youtube.upload</b>: subir los vídeos producidos al canal del titular, con su título, descripción, etiquetas, miniatura y fecha de publicación programada.</li>
+<li><b>youtube.readonly</b>: leer el nombre y el identificador del canal y las estadísticas públicas (visualizaciones, «me gusta», comentarios, suscriptores) de los vídeos del propio canal, para mostrarlas en el panel privado.</li>
+</ul>
+<p>La aplicación no lee correos, contactos, archivos ni ningún otro dato de la cuenta de Google, y no accede a datos de espectadores.</p>
+<h2>3. Cómo se guardan</h2>
+<p>El token de autorización de Google se guarda <b>cifrado</b> en la base de datos del servidor privado de la aplicación, al que solo accede el titular mediante usuario y contraseña a través de HTTPS. Las estadísticas se guardan en esa misma base de datos.</p>
+<h2>4. Con quién se comparten</h2>
+<p>Los datos obtenidos de las API de Google <b>no se venden, no se comparten con terceros</b> y no se usan para publicidad ni para entrenar modelos de inteligencia artificial. Para preparar los guiones, la aplicación envía a servicios de IA únicamente textos sobre casos históricos públicos, nunca datos de la cuenta de Google ni de YouTube.</p>
+<p>El uso que hace la aplicación de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado. La aplicación usa los Servicios de la API de YouTube y está sujeta a las <a href="https://www.youtube.com/t/terms">Condiciones del servicio de YouTube</a> y a la <a href="https://policies.google.com/privacy">Política de privacidad de Google</a>.</p>
+<h2>5. Conservación y eliminación</h2>
+<p>Los datos se conservan mientras la aplicación esté conectada al canal. El titular puede desconectarla en cualquier momento desde <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>; las estadísticas guardadas se eliminan al borrar la base de datos del servidor.</p>
+<h2>6. Contacto</h2>
+<p>{% if email %}Para cualquier consulta sobre privacidad: <a href="mailto:{{email}}">{{email}}</a>.{% else %}Para cualquier consulta sobre privacidad, escribe al correo de contacto indicado en el canal de YouTube.{% endif %}</p>
+{% endblock %}

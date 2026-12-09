@@ -1,0 +1,7 @@
+{% extends "public_base.html" %}{% block content %}
+<h1>{{channel|upper}}</h1>
+<p><b>{{channel}}</b> es un canal de YouTube de documentales cortos (YouTube Shorts) sobre crímenes históricos reales: casos célebres, desapariciones, investigaciones policiales y misterios sin resolver de todo el mundo, contados en unos 60 segundos y en español de España.</p>
+<p>Esta aplicación es la herramienta interna de producción del canal. Investiga cada caso en fuentes públicas, prepara el guion, monta el vídeo y lo publica en <b>el canal propio de su titular</b> mediante la API oficial de YouTube. No ofrece servicios a terceros ni permite que otros usuarios inicien sesión con su cuenta de Google.</p>
+<h2>Uso de los datos de Google</h2>
+<p>La aplicación solo solicita permisos para subir vídeos al canal de su titular y leer las estadísticas públicas de ese canal. Más detalles en la <a href="{{base}}/privacidad{{ext}}">política de privacidad</a>.</p>
+{% endblock %}

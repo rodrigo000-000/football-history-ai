@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{channel}}{% endblock %}</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0809;color:#e8e2df;max-width:760px;margin:0 auto;padding:40px 20px;line-height:1.6}
+h1{color:#e03a2f;letter-spacing:.04em}h2{color:#f0d9d4;margin-top:2em}a{color:#ff6b5e}footer{margin-top:3em;color:#8a7f7c;font-size:.9em;border-top:1px solid #2a2022;padding-top:1em}</style></head>
+<body>{% block content %}{% endblock %}
+<footer><a href="{{base}}/acerca{{ext}}">Inicio</a> · <a href="{{base}}/privacidad{{ext}}">Política de privacidad</a> · <a href="{{base}}/condiciones{{ext}}">Condiciones</a>{% if email %} · Contacto: <a href="mailto:{{email}}">{{email}}</a>{% endif %}</footer>
+</body></html>
