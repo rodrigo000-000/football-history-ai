@@ -296,13 +296,13 @@ def paso_planificar(video_id: int) -> None:
     inicios = [0.0] + [max(0.0, palabras[i][1] + orq.NARRATION_DELAY - ADELANTO) for i, _ in tramos[1:]]
     duraciones = [(inicios[k + 1] if k + 1 < len(inicios) else total) - inicios[k] for k in range(len(inicios))]
     efectos = 0
+    avisos: list[str] = []
     with session_scope() as s:
         s.query(Scene).filter_by(video_id=video_id).delete()
         for k, ((i, j), frase, pedida) in enumerate(zip(tramos, frases, pedidas)):
             spec, problemas = validar(pedida, verificados, frase)
             spec["_n"] = k
-            for p in problemas:
-                log(f"Escena {k}: {p}", "warn", video_id, "scenes")
+            avisos += [f"Escena {k}: {p}" for p in problemas]
             sfx = spec.pop("sfx", "")
             if k == 0 and not sfx:
                 sfx = "impact"
@@ -317,6 +317,9 @@ def paso_planificar(video_id: int) -> None:
         vv.scene_plan = {"character_bible": "", "total": total, "modo": "animacion",
                          "frases": frases}
         vv.status = "scenes_planned"
+    # el registro abre su propia conexión: escribirlo con la sesión anterior abierta bloquea SQLite
+    for a in avisos:
+        log(a, "warn", video_id, "scenes")
     log(f"Animación: {len(tramos)} escenas sincronizadas con la voz", video_id=video_id, step="scenes")
 
 
