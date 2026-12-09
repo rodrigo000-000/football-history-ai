@@ -101,13 +101,17 @@ def test_panel_del_canal(motor_restaurable, monkeypatch):
             panel.write_text(antes, encoding="utf-8")
 
 
-def test_programado_en_pausa_no_produce(motor_restaurable, monkeypatch, capsys):
-    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
-    monkeypatch.setattr(youtube, "connected_channel", lambda: None)
+def test_programado_respeta_la_pausa(motor_restaurable, monkeypatch, tmp_path):
+    """Si se pone automation_enabled=false en canal/ajustes.json, la ejecución diaria no produce."""
     from app import cli as motor
+    from fha import ajustes
+    pausa = tmp_path / "ajustes.json"
+    pausa.write_text('{"automation_enabled": false}', encoding="utf-8")
+    monkeypatch.setattr(ajustes, "AJUSTES", pausa)
+    monkeypatch.setattr(ajustes.cargar, "__defaults__", (pausa,))
     cli.preparar_motor(manual=False)
     motor.load_ajustes()
-    assert settings_store.get("automation_enabled") is False  # canal/ajustes.json: pausa hasta la fase 9
+    assert settings_store.get("automation_enabled") is False
 
 
 def test_manual_produce_aunque_este_en_pausa(motor_restaurable):
