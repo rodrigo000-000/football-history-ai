@@ -13,6 +13,7 @@
   "edge_rate": "+2%",
   "edge_pitch": "-2Hz",
   "visual_mode": "stock",
+  "fha_visual": "animacion",
   "audio_source": "free",
   "budget_daily_usd": 0,
   "budget_monthly_usd": 0,
