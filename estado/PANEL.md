@@ -1,20 +1,20 @@
 # Panel · Football History AI
 
-_Actualizado: 09/12/2026 18:39 (hora de Madrid)_
+_Actualizado: 09/12/2026 18:50 (hora de Madrid)_
 
-**Automatización:** ⏸️ en pausa · **Publicación:** programado a las 19:00
-**Canal:** Football History AI · sin datos aún
+**Automatización:** ✅ activa · **Publicación:** programado a las 21:00
+**Canal:** Football History AI · 3 suscriptores · 0 visualizaciones · 0 vídeos
 **Coste:** 0 € (modo gratuito)
 
 | Publicados/programados | Fallidos | Casos usados | Casos descartados |
 |---|---|---|---|
-| 0 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 |
 
 ## Últimos vídeos
 
 | # | Creado | Título | Estado | Publicación | Vistas | YouTube |
 |---|---|---|---|---|---|---|
-| | | Aún no hay vídeos | | | | |
+| 1 | 09/12/2026 18:40 | Australia 31-0 Samoa Americana: La mayor goleada de la historia ⚽ | scheduled | 09/12/2026 21:00 | 0 | [ver](https://youtube.com/shorts/qNj1veJtFS0) |
 
 ## Últimos errores
 
