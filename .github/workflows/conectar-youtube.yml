@@ -1,0 +1,48 @@
+name: Conectar YouTube
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fha-estado
+  cancel-in-progress: false
+
+jobs:
+  conectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHANNEL_NAME: Football History AI
+      DATABASE_URL: sqlite:///estado/fha.sqlite
+      DATA_DIR: /tmp/fha
+      TIMEZONE: Europe/Madrid
+      PYTHONUNBUFFERED: "1"
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Comprobar configuración y recuperar historial cifrado
+        run: |
+          python -m fha.cli comprobar
+          python -m fha.cli descifrar
+      - name: "Abre el resumen de esta ejecución para ver el código"
+        run: python -m fha.cli conectar-youtube
+      - name: Guardar conexión (cifrada) en el repositorio
+        run: |
+          python -m fha.cli cifrar
+          git config user.name "fha-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add estado/fha.sqlite.enc estado/PANEL.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Canal de YouTube conectado [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
